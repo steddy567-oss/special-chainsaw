@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Для тебя</title>
+<script src="https://telegram.org"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background-color: #000000;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  #title {
+    position: absolute;
+    top: 14%;
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    opacity: 0;
+    transition: opacity 2s ease;
+    z-index: 10;
+    text-align: center;
+    padding: 0 20px;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+</head>
+<body>
+<div id="title">FUCK</div>
+<canvas id="c"></canvas>
+<script>
+  if (window.Telegram && window.Telegram.WebApp) {
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+    Telegram.WebApp.setHeaderColor('#000000');
+    Telegram.WebApp.setBackgroundColor('#000000');
+  }
+
+  const phrases = [
+    "Я тебя люблю", "I love you", "Te amo", "Je t'aime", "Ich liebe dich",
+    "Ti amo", "사랑해", "愛してる", "我爱你", "Seni seviyorum",
+    "Kocham cie", "Ik hou van jou", "Jag älskar dig", "Anh yêu em",
+    "ฉันรักเธอ", "Aku cinta kamu", "Σ' αγαπώ", "मैं तुमसे प्यार करता हूँ",
+    "Eu te amo", "Я тебе кохаю"
+  ];
+  const colors = ["#ff2a2a", "#ff4d2a", "#ff6b35", "#e63946", "#ff8c42", "#d62828"];
+
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+  let w, h, particles = [];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function createHeart() {
+    particles = [];
+    const total = 110;
+    const scale = Math.min(w, h) / 36;
+    const offsetY = h * 0.56;
+
+    for (let i = 0; i < total; i++) {
+      const t = (Math.PI * 2 * i) / total;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      const spread = 0.65 + Math.random() * 0.4;
+
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        tx: w / 2 + hx * scale * spread,
+        ty: offsetY + hy * scale * spread,
+        text: phrases[i % phrases.length],
+        color: colors[i % colors.length],
+        size: Math.max(9, Math.min(13, w / 34)),
+        speed: 0.012 + Math.random() * 0.012,
+        alpha: 0
+      });
+    }
+    setTimeout(() => { document.getElementById("title").style.opacity = 1; }, 1200);
+  }
+
+  function animate() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+    ctx.fillRect(0, 0, w, h);
+
+    for (let p of particles) {
+      p.x += (p.tx - p.x) * p.speed;
+      p.y += (p.ty - p.y) * p.speed;
+      if (p.alpha < 1) p.alpha += 0.01;
+
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      ctx.font = `600 ${p.size}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(p.text, p.x, p.y);
+      ctx.restore();
+    }
+    requestAnimationFrame(animate);
+  }
+
+  createHeart();
+  animate();
+</script>
+</body>
+</html>
